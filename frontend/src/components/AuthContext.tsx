@@ -1,0 +1,111 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { AuthUser, UserRole } from '@/lib/types';
+import { API_GATEWAY_URL } from '@/lib/api';
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  token: string | null;
+  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    studentId: string;
+    role: UserRole;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextValue>({
+  user: null,
+  token: null,
+  login: async () => ({ ok: false }),
+  register: async () => ({ ok: false }),
+  logout: () => {},
+});
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const savedToken = window.localStorage.getItem('msa-life-token');
+    const savedUser = window.localStorage.getItem('msa-life-user');
+    if (savedToken && savedUser) {
+      setToken(savedToken);
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch {
+        window.localStorage.removeItem('msa-life-user');
+      }
+    }
+  }, []);
+
+  const persistSession = (nextUser: AuthUser, nextToken: string) => {
+    setUser(nextUser);
+    setToken(nextToken);
+    window.localStorage.setItem('msa-life-token', nextToken);
+    window.localStorage.setItem('msa-life-user', JSON.stringify(nextUser));
+  };
+
+  const login = async (email: string, password: string) => {
+    try {
+      const res = await fetch(`${API_GATEWAY_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        return { ok: false, error: json?.message || 'Login failed' };
+      }
+      persistSession(json.data.user, json.data.accessToken);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Auth Service unreachable (start API Gateway :3000 & Auth :3001)' };
+    }
+  };
+
+  const register = async (input: {
+    name: string;
+    email: string;
+    password: string;
+    studentId: string;
+    role: UserRole;
+  }) => {
+    try {
+      const res = await fetch(`${API_GATEWAY_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        return { ok: false, error: json?.message || 'Registration failed' };
+      }
+      persistSession(json.data.user, json.data.accessToken);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Auth Service unreachable (start API Gateway :3000 & Auth :3001)' };
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    window.localStorage.removeItem('msa-life-token');
+    window.localStorage.removeItem('msa-life-user');
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, token, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}

@@ -1,0 +1,355 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  BookOpen,
+  Calendar,
+  GraduationCap,
+  Home,
+  LogIn,
+  LogOut,
+  Menu,
+  Moon,
+  Sun,
+  Users,
+  X,
+} from 'lucide-react';
+import { useTheme } from './ThemeProvider';
+import { useAuth } from './AuthContext';
+import { UserRole } from '@/lib/types';
+
+const NAV_ITEMS = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/clubs', label: 'Student Clubs', icon: Users },
+  { href: '/events', label: 'Campus Events', icon: Calendar },
+  { href: '/guide', label: 'Campus Guide', icon: BookOpen },
+];
+
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { theme, toggleTheme } = useTheme();
+  const { user, login, register, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [studentId, setStudentId] = useState('');
+  const [role, setRole] = useState<UserRole>('Student');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setSubmitting(true);
+    const result =
+      authMode === 'login'
+        ? await login(email, password)
+        : await register({ name, email, password, studentId, role });
+    setSubmitting(false);
+    if (result.ok) {
+      setAuthModalOpen(false);
+      setPassword('');
+    } else {
+      setAuthError(result.error || 'Could not sign in. Please try again.');
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex bg-background text-foreground">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-border bg-card">
+        <div className="h-16 px-6 flex items-center gap-3 border-b border-border">
+          <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <GraduationCap className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold tracking-tight">MSA Life</p>
+            <p className="text-xs text-muted-foreground">Student Campus Hub</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 p-4 space-y-1" aria-label="Primary">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-primary text-on-primary'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+              >
+                <Icon className="w-4 h-4" aria-hidden="true" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-border">
+          <div className="rounded-lg bg-muted/70 p-3.5 text-xs space-y-1">
+            <p className="font-medium text-foreground">MSA Student Union</p>
+            <p className="text-muted-foreground">Building G · Ground Floor</p>
+            <p className="text-muted-foreground">Sun – Thu · 9:00 AM – 4:00 PM</p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative w-64 max-w-[80vw] bg-card border-r border-border flex flex-col">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-border">
+              <span className="font-semibold text-sm flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-primary" aria-hidden="true" />
+                MSA Life
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="p-2 rounded-lg hover:bg-muted"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <nav className="p-4 space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
+                      active ? 'bg-primary text-on-primary' : 'text-muted-foreground hover:bg-muted'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              className="lg:hidden p-2 rounded-lg hover:bg-muted"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <span className="text-sm font-medium text-muted-foreground hidden sm:inline">
+              October University for Modern Sciences &amp; Arts
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              className="p-2 rounded-lg border border-border hover:bg-muted transition-colors"
+            >
+              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
+
+            {user ? (
+              <div className="flex items-center gap-2 pl-2 border-l border-border">
+                <div className="text-right hidden sm:block">
+                  <p className="text-xs font-medium leading-tight">{user.name}</p>
+                  <p className="text-[11px] text-muted-foreground">{user.role}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium hover:bg-muted transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-medium hover:opacity-95 transition-opacity"
+              >
+                <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                Sign in
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+      </div>
+
+      {/* Auth Modal */}
+      {authModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-modal-title"
+            className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 id="auth-modal-title" className="text-lg font-semibold">
+                {authMode === 'login' ? 'Sign in to MSA Life' : 'Join MSA Life'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(false)}
+                aria-label="Close modal"
+                className="p-1.5 rounded-lg hover:bg-muted"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAuthSubmit} className="space-y-3">
+              {authMode === 'register' && (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Ahmed Mohamed"
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium mb-1">Student ID</label>
+                      <input
+                        type="text"
+                        required
+                        value={studentId}
+                        onChange={(e) => setStudentId(e.target.value)}
+                        placeholder="22100123"
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium mb-1">Account Type</label>
+                      <select
+                        value={role}
+                        onChange={(e) => setRole(e.target.value as UserRole)}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                      >
+                        <option value="Student">Student</option>
+                        <option value="Vendor/Club Admin">Club / Vendor Organizer</option>
+                        <option value="Admin">Campus Admin</option>
+                      </select>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div>
+                <label className="block text-xs font-medium mb-1">MSA Email</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="student@msa.edu.eg"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                />
+              </div>
+
+              {authError && (
+                <p className="text-xs text-destructive bg-destructive/10 px-3 py-2 rounded-lg">
+                  {authError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-2.5 rounded-lg bg-primary text-on-primary text-sm font-medium hover:opacity-95 disabled:opacity-60"
+              >
+                {submitting
+                  ? 'Please wait...'
+                  : authMode === 'login'
+                    ? 'Sign in'
+                    : 'Create account'}
+              </button>
+            </form>
+
+            <div className="text-center text-xs text-muted-foreground">
+              {authMode === 'login' ? (
+                <>
+                  New to MSA Life?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('register');
+                      setAuthError(null);
+                    }}
+                    className="text-secondary font-medium hover:underline"
+                  >
+                    Create an account
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('login');
+                      setAuthError(null);
+                    }}
+                    className="text-secondary font-medium hover:underline"
+                  >
+                    Sign in
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
