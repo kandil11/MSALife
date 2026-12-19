@@ -14,7 +14,7 @@ export class RegisterDto {
   password: string;
 
   @IsString()
-  @MinLength(3)
+  @MinLength(1)
   studentId: string;
 
   @IsOptional()

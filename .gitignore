@@ -5,6 +5,7 @@ node_modules/
 dist/
 .next/
 out/
+.vercel/
 
 # Secrets & local environment files
 .env

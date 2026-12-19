@@ -59,12 +59,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        return { ok: false, error: json?.message || 'Login failed' };
+        const msg = Array.isArray(json?.message) ? json.message.join(', ') : json?.message;
+        return { ok: false, error: msg || 'Invalid email or password' };
       }
       persistSession(json.data.user, json.data.accessToken);
       return { ok: true };
     } catch {
-      return { ok: false, error: 'Auth Service unreachable (start API Gateway :3000 & Auth :3001)' };
+      return { ok: false, error: 'Unable to connect right now. Please try again in a moment.' };
     }
   };
 
@@ -83,12 +84,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        return { ok: false, error: json?.message || 'Registration failed' };
+        const msg = Array.isArray(json?.message) ? json.message.join(', ') : json?.message;
+        return { ok: false, error: msg || 'Registration failed' };
       }
       persistSession(json.data.user, json.data.accessToken);
       return { ok: true };
     } catch {
-      return { ok: false, error: 'Auth Service unreachable (start API Gateway :3000 & Auth :3001)' };
+      return { ok: false, error: 'Unable to connect right now. Please try again in a moment.' };
     }
   };
 
