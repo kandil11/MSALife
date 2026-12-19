@@ -54,7 +54,8 @@ const STUDENT_SERVICES = [
     name: 'Polls & Feedback',
     description: 'Vote in Student Union polls and share suggestions to improve campus life.',
     icon: Vote,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/polls',
   },
   {
     name: 'Campus Community',
