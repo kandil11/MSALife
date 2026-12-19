@@ -1,4 +1,11 @@
-import { CampusEventItem, CampusModuleMeta, ClubItem } from './types';
+import {
+  CampusEventItem,
+  CampusModuleMeta,
+  ClubItem,
+  PollItem,
+  PollResultsItem,
+  SuggestionItem,
+} from './types';
 
 export const API_GATEWAY_URL =
   typeof window === 'undefined'
@@ -56,9 +63,9 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     domain: 'Campus Polls & Feedback',
     services: ['Polls', 'Votes', 'Suggestions'],
     ports: '3601–3603',
-    realtimeFeature: 'Live poll results counter',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-6-polls-and-feedback.md',
+    realtimeFeature: 'Live poll results counter (HTTP Long Polling)',
+    status: 'live',
+    href: '/polls',
   },
   {
     studentNumber: 7,
@@ -220,5 +227,177 @@ export async function fetchEvents(options?: RequestInit): Promise<{
     return { events: events.length > 0 ? events : SAMPLE_EVENTS, source: events.length > 0 ? 'live' : 'fallback' };
   } catch {
     return { events: SAMPLE_EVENTS, source: 'fallback' };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Campus Polls & Feedback
+// ---------------------------------------------------------------------------
+
+export const POLL_CATEGORIES = [
+  'Student Union',
+  'Academics',
+  'Campus Facilities',
+  'Events',
+  'Food & Dining',
+  'Clubs & Activities',
+  'General',
+] as const;
+
+export const SUGGESTION_DEPARTMENTS = [
+  'Academics',
+  'Campus Facilities',
+  'Food Court',
+  'Transportation',
+  'IT & Wi-Fi',
+  'Library',
+  'Student Life',
+  'Other',
+] as const;
+
+export const SAMPLE_POLLS: PollItem[] = [
+  {
+    _id: '675000000000000000000601',
+    question: 'Which extra study space should open during finals week?',
+    description:
+      'The Student Union can keep one additional space open until midnight from 4 – 15 January. Help us pick the one you would use most.',
+    category: 'Student Union',
+    options: [
+      { optionId: 'sample-601-a', label: 'Library 2nd floor quiet zone' },
+      { optionId: 'sample-601-b', label: 'Building G Innovation Lounge' },
+      { optionId: 'sample-601-c', label: 'Building D computer labs' },
+      { optionId: 'sample-601-d', label: 'Main cafeteria (group study)' },
+    ],
+    closesAt: '2026-12-31T21:00:00.000Z',
+    status: 'open',
+    createdByName: 'MSA Student Union',
+    linkedEvent: null,
+  },
+  {
+    _id: '675000000000000000000602',
+    question: 'How was the Distributed Systems Demo Day?',
+    description: 'Tell the organisers what you thought so the next showcase is even better.',
+    category: 'Events',
+    options: [
+      { optionId: 'sample-602-a', label: 'Loved it' },
+      { optionId: 'sample-602-b', label: 'It was good' },
+      { optionId: 'sample-602-c', label: 'It was okay' },
+      { optionId: 'sample-602-d', label: 'Needs improvement' },
+    ],
+    closesAt: '2026-12-29T21:00:00.000Z',
+    status: 'open',
+    createdByName: 'MSA Robotics & AI Society',
+    linkedEvent: {
+      eventId: '675000000000000000000201',
+      status: 'linked',
+      title: 'Distributed Systems & Microservices Demo Day',
+      clubName: 'MSA Robotics & AI Society',
+      startTime: '2026-12-22T12:00:00.000Z',
+    },
+  },
+  {
+    _id: '675000000000000000000603',
+    question: 'What should the food court add to the menu next semester?',
+    description: '',
+    category: 'Food & Dining',
+    options: [
+      { optionId: 'sample-603-a', label: 'Healthy salad bar' },
+      { optionId: 'sample-603-b', label: 'Koshary station' },
+      { optionId: 'sample-603-c', label: 'Smoothies & fresh juice' },
+    ],
+    closesAt: '2026-12-10T21:00:00.000Z',
+    status: 'closed',
+    createdByName: 'MSA Student Union',
+    linkedEvent: null,
+  },
+];
+
+const SAMPLE_VOTES: Record<string, number[]> = {
+  '675000000000000000000601': [142, 98, 61, 37],
+  '675000000000000000000602': [54, 31, 9, 4],
+  '675000000000000000000603': [188, 231, 145],
+};
+
+export function sampleResults(poll: PollItem): PollResultsItem {
+  const votes = SAMPLE_VOTES[poll._id] || poll.options.map(() => 0);
+  const total = votes.reduce((a, b) => a + b, 0);
+  return {
+    pollId: poll._id,
+    question: poll.question,
+    status: poll.status,
+    closesAt: poll.closesAt,
+    totalVotes: total,
+    version: 0,
+    options: poll.options.map((o, i) => ({
+      ...o,
+      votes: votes[i] ?? 0,
+      percentage: total ? Math.round(((votes[i] ?? 0) / total) * 1000) / 10 : 0,
+    })),
+  };
+}
+
+export const SAMPLE_SUGGESTIONS: SuggestionItem[] = [
+  {
+    _id: '675000000000000000000701',
+    title: 'More shaded seating near Building A',
+    body: 'The courtyard between Building A and the library gets very hot after 12 PM. A few shaded benches or umbrellas would make it a great place to study between lectures.',
+    department: 'Campus Facilities',
+    upvotes: 87,
+    status: 'under-review',
+    authorName: 'Mariam K.',
+    adminResponse: 'Facilities are getting quotes for shade sails — expected decision in January.',
+    createdAt: '2026-12-02T10:00:00.000Z',
+  },
+  {
+    _id: '675000000000000000000702',
+    title: 'Later bus from campus on lab days',
+    body: 'Labs on Tuesday and Wednesday often finish after the last 6 PM bus. A 7:30 PM route to Sheikh Zayed and October would help a lot of us.',
+    department: 'Transportation',
+    upvotes: 64,
+    status: 'submitted',
+    authorName: 'Anonymous student',
+    isAnonymous: true,
+    createdAt: '2026-12-08T13:30:00.000Z',
+  },
+  {
+    _id: '675000000000000000000703',
+    title: 'Phone charging lockers in the library',
+    body: 'Charging lockers at the library entrance so we can charge phones while studying without hunting for a socket.',
+    department: 'Library',
+    upvotes: 41,
+    status: 'implemented',
+    authorName: 'Youssef A.',
+    adminResponse: 'Installed on the ground floor — thank you for the idea!',
+    createdAt: '2026-11-15T09:00:00.000Z',
+  },
+];
+
+export async function fetchPolls(
+  options?: RequestInit & { next?: { revalidate?: number } },
+): Promise<{ polls: PollItem[]; source: 'live' | 'fallback' }> {
+  try {
+    const res = await fetch(`${API_GATEWAY_URL}/api/polls`, options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const polls = Array.isArray(json?.data) ? json.data : [];
+    return polls.length > 0 ? { polls, source: 'live' } : { polls: SAMPLE_POLLS, source: 'fallback' };
+  } catch {
+    return { polls: SAMPLE_POLLS, source: 'fallback' };
+  }
+}
+
+export async function fetchSuggestions(
+  options?: RequestInit,
+): Promise<{ suggestions: SuggestionItem[]; source: 'live' | 'fallback' }> {
+  try {
+    const res = await fetch(`${API_GATEWAY_URL}/api/suggestions`, options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const suggestions = Array.isArray(json?.data) ? json.data : [];
+    return suggestions.length > 0
+      ? { suggestions, source: 'live' }
+      : { suggestions: SAMPLE_SUGGESTIONS, source: 'fallback' };
+  } catch {
+    return { suggestions: SAMPLE_SUGGESTIONS, source: 'fallback' };
   }
 }

@@ -8,12 +8,14 @@ import {
   Calendar,
   GraduationCap,
   Home,
+  Lightbulb,
   LogIn,
   LogOut,
   Menu,
   Moon,
   Sun,
   Users,
+  Vote,
   X,
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
@@ -24,6 +26,8 @@ const NAV_ITEMS = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/clubs', label: 'Student Clubs', icon: Users },
   { href: '/events', label: 'Campus Events', icon: Calendar },
+  { href: '/polls', label: 'Campus Polls', icon: Vote },
+  { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
   { href: '/guide', label: 'Campus Guide', icon: BookOpen },
 ];
 
