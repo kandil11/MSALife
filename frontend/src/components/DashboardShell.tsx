@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  PackageSearch,
   Sun,
   Users,
   Vote,
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { href: '/events', label: 'Campus Events', icon: Calendar },
   { href: '/polls', label: 'Campus Polls', icon: Vote },
   { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
+  { href: '/lost-and-found', label: 'Lost & Found', icon: PackageSearch },
   { href: '/guide', label: 'Campus Guide', icon: BookOpen },
 ];
 

@@ -12,7 +12,11 @@ A modern minimal campus services platform for **MSA University** built with a **
 | **Clubs Service** (Student 2) | `services/clubs-service` | `3201` | `clubs_db` | Clubs CRUD + join/leave |
 | **Events Service** (Student 2) | `services/events-service` | `3202` | `events_db` | Events CRUD + Student 7 Announcements integration |
 | **RSVPs Service** (Student 2) | `services/rsvps-service` | `3203` | `rsvps_db` | RSVPs CRUD + **SSE Live Seat Count Stream** |
+| **Lost Reports Service** (Student 4) | `services/lost-reports-service` | `3401` | `lost_reports_db` | Missing-item notices CRUD |
+| **Found Items Service** (Student 4) | `services/found-items-service` | `3402` | `found_items_db` | Found items CRUD + Student 7 Announcements integration (high-value items) |
+| **Item Claims Service** (Student 4) | `services/item-claims-service` | `3403` | `item_claims_db` | Ownership claims + **HTTP Short Polling claim alerts** |
 | **Next.js Frontend** | `frontend/` | `3010` | — | Light/Dark mode + **CSR** (`/`), **ISR** (`/clubs`), **SSR** (`/events`), **SSG** (`/guide`) |
 | **Rubric Docs** | `DOCS_CLUBS_EVENTS.md` | — | — | Complete 10-section CS425 documentation for Student 2 |
+| **Rubric Docs** | `DOCS_LOST_AND_FOUND.md` | — | — | Complete 10-section CS425 documentation for Student 4 (Lost & Found) |
 
 See [DOCS_CLUBS_EVENTS.md](DOCS_CLUBS_EVENTS.md) for local startup, API examples, and deployment instructions.

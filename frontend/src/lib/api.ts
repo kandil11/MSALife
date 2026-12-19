@@ -1,5 +1,8 @@
 import {
   CampusEventItem,
+  FoundItem,
+  ItemCategory,
+  LostReport,
   CampusModuleMeta,
   ClubItem,
   PollItem,
@@ -45,9 +48,9 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     domain: 'Lost & Found',
     services: ['Lost Reports', 'Found Items', 'Item Claims'],
     ports: '3401–3403',
-    realtimeFeature: 'Live item-claim alerts',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-4-lost-and-found.md',
+    realtimeFeature: 'Live item-claim alerts (HTTP Short Polling)',
+    status: 'live',
+    href: '/lost-and-found',
   },
   {
     studentNumber: 5,
@@ -400,4 +403,137 @@ export async function fetchSuggestions(
   } catch {
     return { suggestions: SAMPLE_SUGGESTIONS, source: 'fallback' };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Lost & Found
+// ---------------------------------------------------------------------------
+
+export const ITEM_CATEGORIES: ItemCategory[] = [
+  'Electronics',
+  'Phones',
+  'ID & Cards',
+  'Wallets & Bags',
+  'Keys',
+  'Books & Stationery',
+  'Clothing',
+  'Accessories',
+  'Other',
+];
+
+export const DROPOFF_DESKS = [
+  'Main Security Desk · Gate 1',
+  'Library Help Desk',
+  'Student Affairs · Building G',
+  'Building D Reception',
+] as const;
+
+export const SAMPLE_FOUND_ITEMS: FoundItem[] = [
+  {
+    _id: '675000000000000000000401',
+    itemName: 'Grey laptop in a black sleeve',
+    category: 'Electronics',
+    foundLocation: 'Library · 2nd floor quiet zone',
+    foundDate: '2026-12-18T13:00:00.000Z',
+    dropoffDesk: 'Library Help Desk',
+    status: 'unclaimed',
+  },
+  {
+    _id: '675000000000000000000402',
+    itemName: 'MSA student ID card',
+    category: 'ID & Cards',
+    foundLocation: 'Food court · near the coffee kiosk',
+    foundDate: '2026-12-19T10:30:00.000Z',
+    dropoffDesk: 'Main Security Desk · Gate 1',
+    status: 'unclaimed',
+  },
+  {
+    _id: '675000000000000000000403',
+    itemName: 'Blue water bottle with stickers',
+    category: 'Accessories',
+    foundLocation: 'Sports hall · bench area',
+    foundDate: '2026-12-17T16:15:00.000Z',
+    dropoffDesk: 'Student Affairs · Building G',
+    status: 'unclaimed',
+  },
+  {
+    _id: '675000000000000000000404',
+    itemName: 'Set of keys on a red lanyard',
+    category: 'Keys',
+    foundLocation: 'Building D · Lab 204',
+    foundDate: '2026-12-15T11:00:00.000Z',
+    dropoffDesk: 'Building D Reception',
+    status: 'claimed',
+  },
+];
+
+export const SAMPLE_LOST_REPORTS: LostReport[] = [
+  {
+    _id: '675000000000000000000451',
+    itemName: 'Black wireless earbuds case',
+    category: 'Electronics',
+    lastSeenLocation: 'Building E · Hall 302',
+    lostDate: '2026-12-18T09:00:00.000Z',
+    description: 'Small black charging case with a scratch on the lid.',
+    reporterId: 'sample',
+    reporterName: 'Mariam K.',
+    status: 'open',
+  },
+  {
+    _id: '675000000000000000000452',
+    itemName: 'Brown leather wallet',
+    category: 'Wallets & Bags',
+    lastSeenLocation: 'Campus bus · October route',
+    lostDate: '2026-12-16T17:30:00.000Z',
+    description: 'Has my national ID and a bank card inside.',
+    reporterId: 'sample',
+    reporterName: 'Youssef A.',
+    status: 'open',
+  },
+  {
+    _id: '675000000000000000000453',
+    itemName: 'Casio scientific calculator',
+    category: 'Books & Stationery',
+    lastSeenLocation: 'Exam hall B',
+    lostDate: '2026-12-10T12:00:00.000Z',
+    reporterId: 'sample',
+    reporterName: 'Salma H.',
+    status: 'resolved',
+  },
+];
+
+export async function fetchFoundItems(
+  options?: RequestInit & { next?: { revalidate?: number } },
+): Promise<{ items: FoundItem[]; source: 'live' | 'fallback' }> {
+  try {
+    const res = await fetch(`${API_GATEWAY_URL}/api/found-items`, options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const items = Array.isArray(json?.data) ? json.data : [];
+    return items.length > 0 ? { items, source: 'live' } : { items: SAMPLE_FOUND_ITEMS, source: 'fallback' };
+  } catch {
+    return { items: SAMPLE_FOUND_ITEMS, source: 'fallback' };
+  }
+}
+
+export async function fetchLostReports(
+  options?: RequestInit,
+): Promise<{ reports: LostReport[]; source: 'live' | 'fallback' }> {
+  try {
+    const res = await fetch(`${API_GATEWAY_URL}/api/lost-reports`, options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const reports = Array.isArray(json?.data) ? json.data : [];
+    return reports.length > 0
+      ? { reports, source: 'live' }
+      : { reports: SAMPLE_LOST_REPORTS, source: 'fallback' };
+  } catch {
+    return { reports: SAMPLE_LOST_REPORTS, source: 'fallback' };
+  }
+}
+
+/** Turns an API error body into a short, friendly sentence. */
+export function friendlyError(json: any, fallback: string): string {
+  const msg = Array.isArray(json?.message) ? json.message[0] : json?.message;
+  return typeof msg === 'string' && msg.length < 160 ? msg : fallback;
 }

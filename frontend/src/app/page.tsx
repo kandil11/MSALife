@@ -42,7 +42,8 @@ const STUDENT_SERVICES = [
     name: 'Lost & Found',
     description: 'Report missing items or check items turned in at campus security desks.',
     icon: Search,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/lost-and-found',
   },
   {
     name: 'Sports & Rec',

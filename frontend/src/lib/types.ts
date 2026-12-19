@@ -156,3 +156,85 @@ export interface SuggestionItem {
   adminResponse?: string;
   createdAt?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Lost & Found
+// ---------------------------------------------------------------------------
+
+export type ItemCategory =
+  | 'Electronics'
+  | 'Phones'
+  | 'ID & Cards'
+  | 'Wallets & Bags'
+  | 'Keys'
+  | 'Books & Stationery'
+  | 'Clothing'
+  | 'Accessories'
+  | 'Other';
+
+export interface FoundItem {
+  _id: string;
+  itemName: string;
+  category: ItemCategory;
+  foundLocation: string;
+  foundDate: string;
+  dropoffDesk: string;
+  description?: string;
+  finderId?: string;
+  finderName?: string;
+  status: 'unclaimed' | 'claimed';
+  claimedAt?: string;
+  createdAt?: string;
+}
+
+export interface LostReport {
+  _id: string;
+  itemName: string;
+  category: ItemCategory;
+  lastSeenLocation: string;
+  lostDate: string;
+  description?: string;
+  contactHint?: string;
+  reporterId: string;
+  reporterName: string;
+  status: 'open' | 'resolved';
+  createdAt?: string;
+}
+
+export interface ItemClaim {
+  _id: string;
+  foundItemId: string;
+  itemName: string;
+  itemCategory?: string;
+  foundLocation?: string;
+  dropoffDesk?: string;
+  claimantId: string;
+  claimantName: string;
+  verificationProof: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewNote?: string;
+  reviewedByName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ClaimAlert {
+  key: string;
+  claimId: string;
+  foundItemId: string;
+  itemName: string;
+  type: 'claim_submitted' | 'claim_updated' | 'claim_approved' | 'claim_rejected';
+  status: ItemClaim['status'];
+  claimantName: string;
+  isMine: boolean;
+  message: string;
+  at: string;
+}
+
+export interface ClaimAlertsResponse {
+  serverTime: string;
+  nextSince: string;
+  pollIntervalMs: number;
+  count: number;
+  alerts: ClaimAlert[];
+}
