@@ -263,15 +263,15 @@ All 7 required NestJS building blocks are implemented in each of Student 2's 3 s
 
 ## 9. Deployment & Environment Variables
 
-Recommended deployment topology:
-- **Frontend (`frontend/`)**: **Vercel** → `https://msa-life.vercel.app` *(replace with your live URL)*
-- **NestJS Services (`api-gateway`, `auth-service`, `clubs-service`, `events-service`, `rsvps-service`)**: **Render** or **Railway** →
-  - API Gateway: `https://msa-life-gateway.onrender.com`
-  - Auth Service: `https://msa-life-auth.onrender.com`
-  - Clubs Service: `https://msa-life-clubs.onrender.com`
-  - Events Service: `https://msa-life-events.onrender.com`
-  - RSVPs Service: `https://msa-life-rsvps.onrender.com`
-- **Database:** **MongoDB Atlas** (single free-tier M0 cluster with logical databases `auth_db`, `clubs_db`, `events_db`, `rsvps_db`).
+All services and the frontend are deployed live on **Vercel** connected to **MongoDB Atlas**:
+- **Frontend (`frontend/`)**: https://msa-life.vercel.app
+- **API Gateway (`services/api-gateway`)**: https://msa-life-gateway.vercel.app
+- **Auth Service (`services/auth-service`)**: https://msa-life-auth.vercel.app
+- **Clubs Service (`services/clubs-service`)**: https://msa-life-clubs.vercel.app
+- **Events Service (`services/events-service`)**: https://msa-life-events.vercel.app
+- **RSVPs Service (`services/rsvps-service`)**: https://msa-life-rsvps.vercel.app
+- **Integrated Teammate Service (`services/announcements-service`)**: https://msa-life-announcements.vercel.app
+- **Database:** **MongoDB Atlas** (shared cluster with isolated logical databases `auth_db`, `clubs_db`, `events_db`, `rsvps_db`).
 
 **Environment Variable Names (No Secrets):**
 - `api-gateway`: `PORT`, `CORS_ORIGIN`, `AUTH_SERVICE_URL`, `CLUBS_SERVICE_URL`, `EVENTS_SERVICE_URL`, `RSVPS_SERVICE_URL`, `ANNOUNCEMENTS_SERVICE_URL`
