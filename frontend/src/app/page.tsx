@@ -30,7 +30,8 @@ const STUDENT_SERVICES = [
     name: 'Food Court',
     description: 'Browse campus outlets, order ahead for pickup, and follow your order status.',
     icon: UtensilsCrossed,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/food-court',
   },
   {
     name: 'Campus Marketplace',

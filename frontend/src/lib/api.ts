@@ -22,8 +22,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Outlets', 'Menus', 'Pickup Orders'],
     ports: '3101–3103',
     realtimeFeature: 'Live order status (Preparing → Ready)',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-1-food-court.md',
+    status: 'live',
+    href: '/food-court',
   },
   {
     studentNumber: 2,
