@@ -5,6 +5,7 @@ import { io, Socket } from 'socket.io-client';
 import State from '../State';
 import { Send } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
+import { API_GATEWAY_URL } from '@/lib/api';
 import { Channel, feed } from '../feed';
 
 type Message = { _id: string; senderName: string; content: string; createdAt: string };
@@ -61,50 +62,108 @@ function Room({ channelId, token }: { channelId: string; token: string }) {
   const [warning, setWarning] = useState('');
 
   useEffect(() => {
+    let active = true;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
     setStatus('loading');
-    const client = io(process.env.NEXT_PUBLIC_MESSAGES_URL || 'http://localhost:3702', {
-      auth: { token }, transports: ['websocket'], timeout: 8000,
+
+    const loadHistory = async (initial = false) => {
+      try {
+        const res = await fetch(`${API_GATEWAY_URL}/api/messages?channelId=${encodeURIComponent(channelId)}`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+        if (!active) return;
+        if (res.status === 401) {
+          setStatus('expired');
+          return;
+        }
+        if (!res.ok) {
+          if (initial) setStatus('failed');
+          return;
+        }
+        const json = await res.json();
+        const history: Message[] = Array.isArray(json?.data) ? json.data : [];
+        setMessages(
+          history
+            .slice()
+            .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+            .slice(-100),
+        );
+        if (initial) setStatus('ready');
+      } catch {
+        if (active && initial) setStatus('failed');
+      }
+    };
+
+    const startRestFallback = () => {
+      if (pollTimer || !active) return;
+      pollTimer = setInterval(() => {
+        if (active && !socket.current?.connected) {
+          loadHistory(false);
+        }
+      }, 3000);
+    };
+
+    // Always load initial history via API Gateway so chat works immediately online & locally
+    loadHistory(true);
+
+    // Attempt WebSocket upgrade when a WebSocket endpoint is available (e.g., localhost or Render/Railway)
+    const wsUrl =
+      process.env.NEXT_PUBLIC_MESSAGES_URL ||
+      (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? 'http://localhost:3702'
+        : '');
+
+    if (!wsUrl) {
+      startRestFallback();
+      return () => {
+        active = false;
+        if (pollTimer) clearInterval(pollTimer);
+      };
+    }
+
+    const client = io(wsUrl, {
+      auth: { token },
+      transports: ['websocket'],
+      timeout: 5000,
+      reconnectionAttempts: 2,
     });
     socket.current = client;
-    let attempt = 0;
-    const changed = new Set<string>();
+
     function receive(message: Message) {
-      changed.add(message._id);
-      setMessages(old => [...old.filter(m => m._id !== message._id), message]
-        .sort((a,b) => a.createdAt.localeCompare(b.createdAt)).slice(-100));
+      setMessages(old =>
+        [...old.filter(m => m._id !== message._id), message]
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+          .slice(-100),
+      );
     }
+
     client.on('newMessage', receive);
     client.on('messageUpdated', receive);
     client.on('messageDeleted', ({ _id }) => {
-      changed.add(_id);
       setMessages(old => old.filter(m => m._id !== _id));
     });
-    client.on('connect_error', error => setStatus(error.message === 'Sign in again'
-      ? 'expired' : 'failed'));
-    client.on('disconnect', () => {
-      attempt++;
-      setStatus(client.active ? 'failed' : 'expired');
+    client.on('connect', () => {
+      client.timeout(5000).emitWithAck('joinChannel', { channelId }).catch(() => {});
     });
-    client.on('connect', async () => {
-      const current = ++attempt;
-      changed.clear();
-      try {
-        const reply = await client.timeout(8000).emitWithAck('joinChannel', { channelId });
-        if (!reply?.ok) throw new Error();
-        const history = await feed<Message>('messages?channelId=' + channelId, {
-          headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
-        });
-        if (attempt !== current) return;
-        if (!history) throw new Error();
-        const ids = new Set(changed);
-        setMessages(old => [...history.filter(m => !ids.has(m._id)), ...old.filter(m => ids.has(m._id))]
-          .sort((a,b) => a.createdAt.localeCompare(b.createdAt)).slice(-100));
-        setStatus('ready');
-      } catch {
-        if (current === attempt) setStatus('failed');
+    client.on('connect_error', error => {
+      if (error.message === 'Sign in again') {
+        setStatus('expired');
+      } else {
+        startRestFallback();
       }
     });
-    return () => { attempt++; client.removeAllListeners(); client.disconnect(); };
+    client.on('disconnect', () => {
+      startRestFallback();
+    });
+
+    return () => {
+      active = false;
+      if (pollTimer) clearInterval(pollTimer);
+      client.removeAllListeners();
+      client.disconnect();
+      socket.current = null;
+    };
   }, [channelId, token, retry]);
 
   useEffect(() => {
@@ -127,15 +186,41 @@ function Room({ channelId, token }: { channelId: string; token: string }) {
     <p role="status" className="text-sm text-muted-foreground">{sending ? 'Sending...' : warning}</p>
     <form className="flex gap-2" onSubmit={async event => {
       event.preventDefault();
-      if (!socket.current?.connected || !draft.trim() || sending) return;
+      if (!draft.trim() || sending) return;
+      const content = draft.trim();
       setSending(true);
       setWarning('');
       try {
-        const reply = await socket.current.timeout(10000).emitWithAck('sendMessage', { channelId, content: draft.trim() });
-        if (!reply?.ok) throw new Error();
+        if (socket.current?.connected) {
+          const reply = await socket.current.timeout(8000).emitWithAck('sendMessage', { channelId, content });
+          if (!reply?.ok) throw new Error();
+        } else {
+          const res = await fetch(`${API_GATEWAY_URL}/api/messages`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ channelId, content }),
+          });
+          if (res.status === 401) {
+            setStatus('expired');
+            return;
+          }
+          const json = await res.json();
+          if (!res.ok) throw new Error(json?.message || 'Send failed');
+          if (json?.data?._id) {
+            const created: Message = json.data;
+            setMessages(old =>
+              [...old.filter(m => m._id !== created._id), created]
+                .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+                .slice(-100),
+            );
+          }
+        }
         setDraft('');
       } catch {
-        setWarning('Delivery unconfirmed. Check the conversation before resending.');
+        setWarning('Could not send your message. Please try again.');
       } finally {
         setSending(false);
       }
