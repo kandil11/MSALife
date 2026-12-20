@@ -40,8 +40,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Listings', 'Offers', 'Seller Reviews'],
     ports: '3301–3303',
     realtimeFeature: 'Live new-offer updates',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-3-marketplace.md',
+    status: 'live',
+    href: '/marketplace',
   },
   {
     studentNumber: 4,

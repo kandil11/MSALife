@@ -14,6 +14,7 @@ import {
   Menu,
   Moon,
   PackageSearch,
+  ShoppingBag,
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { href: '/events', label: 'Campus Events', icon: Calendar },
   { href: '/polls', label: 'Campus Polls', icon: Vote },
   { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
+  { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
   { href: '/lost-and-found', label: 'Lost & Found', icon: PackageSearch },
   { href: '/guide', label: 'Campus Guide', icon: BookOpen },
 ];

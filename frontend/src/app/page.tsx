@@ -36,7 +36,8 @@ const STUDENT_SERVICES = [
     name: 'Campus Marketplace',
     description: 'Buy and sell textbooks, calculators, and student essentials with fellow MSA students.',
     icon: ShoppingBag,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/marketplace',
   },
   {
     name: 'Lost & Found',
