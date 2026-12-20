@@ -14,6 +14,8 @@ import {
   Menu,
   Moon,
   PackageSearch,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sun,
   Users,
   Vote,
@@ -38,6 +40,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const { user, login, register, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -68,7 +71,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-border bg-card">
+      <aside
+        className={`hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-border bg-card transition-transform duration-200 ease-in-out z-40 ${
+          sidebarOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'
+        }`}
+      >
         <div className="h-16 px-6 flex items-center gap-3 border-b border-border">
           <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
             <GraduationCap className="w-5 h-5" aria-hidden="true" />
@@ -156,17 +163,42 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ease-in-out ${
+          sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+        }`}
+      >
         <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg hover:bg-muted"
+              className="lg:hidden p-2 rounded-lg border border-border hover:bg-muted transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label={sidebarOpen ? 'Hide sidebar menu' : 'Show sidebar menu'}
+              title={sidebarOpen ? 'Hide sidebar menu' : 'Show sidebar menu'}
+              className="hidden lg:inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors"
+            >
+              {sidebarOpen ? (
+                <PanelLeftClose className="w-4 h-4" />
+              ) : (
+                <PanelLeftOpen className="w-4 h-4" />
+              )}
+            </button>
+            {!sidebarOpen && (
+              <Link href="/" className="hidden lg:flex items-center gap-2 font-semibold text-sm">
+                <span className="w-7 h-7 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                  <GraduationCap className="w-4 h-4" aria-hidden="true" />
+                </span>
+                MSA Life
+              </Link>
+            )}
             <span className="text-sm font-medium text-muted-foreground hidden sm:inline">
               October University for Modern Sciences &amp; Arts
             </span>
