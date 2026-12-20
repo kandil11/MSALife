@@ -31,19 +31,46 @@ import { UserRole } from '@/lib/types';
 
 export const OpenSignIn = React.createContext<() => void>(() => {});
 
-const NAV_ITEMS = [
-  { href: '/community/channels', label: 'Community', icon: MessageSquare },
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/food-court', label: 'Food Court', icon: UtensilsCrossed },
-  { href: '/clubs', label: 'Student Clubs', icon: Users },
-  { href: '/events', label: 'Campus Events', icon: Calendar },
-  { href: '/polls', label: 'Campus Polls', icon: Vote },
-  { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
-  { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
-  { href: '/lost-and-found', label: 'Lost & Found', icon: PackageSearch },
-  { href: '/sports', label: 'Campus Sports', icon: Trophy },
-  { href: '/guide', label: 'Campus Guide', icon: BookOpen },
+const NAV_GROUPS = [
+  {
+    title: 'Overview',
+    items: [{ href: '/', label: 'Home', icon: Home }],
+  },
+  {
+    title: 'Campus Life',
+    items: [
+      { href: '/clubs', label: 'Student Clubs', icon: Users },
+      { href: '/events', label: 'Campus Events', icon: Calendar },
+      { href: '/sports', label: 'Campus Sports', icon: Trophy },
+      { href: '/community/channels', label: 'Community', icon: MessageSquare },
+    ],
+  },
+  {
+    title: 'Campus Services',
+    items: [
+      { href: '/food-court', label: 'Food Court', icon: UtensilsCrossed },
+      { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
+      { href: '/lost-and-found', label: 'Lost & Found', icon: PackageSearch },
+    ],
+  },
+  {
+    title: 'Student Voice & Info',
+    items: [
+      { href: '/polls', label: 'Campus Polls', icon: Vote },
+      { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
+      { href: '/guide', label: 'Campus Guide', icon: BookOpen },
+    ],
+  },
 ];
+
+function isNavActive(href: string, pathname: string): boolean {
+  if (href === '/') return pathname === '/';
+  if (href === '/community/channels') return pathname.startsWith('/community');
+  if (href === '/polls') {
+    return pathname === '/polls' || (pathname.startsWith('/polls/') && !pathname.startsWith('/polls/suggestions'));
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -61,7 +88,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const activeHref = pathname.startsWith('/community/') ? '/community/channels' : pathname;
   function openSignIn() {
     setAuthError(null);
     setAuthMode('login');
@@ -103,26 +129,33 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1" aria-label="Primary">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeHref === item.href || (item.href === '/sports' && pathname.startsWith('/sports/'));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-primary text-on-primary'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
-              >
-                <Icon className="w-4 h-4" aria-hidden="true" />
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Primary">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                {group.title}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = isNavActive(item.href, pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      active
+                        ? 'bg-primary text-on-primary'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-4 border-t border-border">
@@ -157,25 +190,34 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <nav className="p-4 space-y-1">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = activeHref === item.href || (item.href === '/sports' && pathname.startsWith('/sports/'));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
-                      active ? 'bg-primary text-on-primary' : 'text-muted-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                );
-              })}
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Mobile Primary">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.title} className="space-y-1">
+                  <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                    {group.title}
+                  </p>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isNavActive(item.href, pathname);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                          active
+                            ? 'bg-primary text-on-primary'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
           </div>
         </div>
