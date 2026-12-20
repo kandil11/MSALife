@@ -62,7 +62,8 @@ const STUDENT_SERVICES = [
     name: 'Campus Community',
     description: 'Join faculty channels, chat with classmates, and read official announcements.',
     icon: MessageSquare,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/community/channels',
   },
 ];
 

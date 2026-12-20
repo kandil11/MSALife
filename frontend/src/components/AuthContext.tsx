@@ -5,6 +5,7 @@ import { AuthUser, UserRole } from '@/lib/types';
 import { API_GATEWAY_URL } from '@/lib/api';
 
 interface AuthContextValue {
+  ready: boolean;
   user: AuthUser | null;
   token: string | null;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
@@ -19,6 +20,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue>({
+  ready: false,
   user: null,
   token: null,
   login: async () => ({ ok: false }),
@@ -27,6 +29,7 @@ const AuthContext = createContext<AuthContextValue>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
 
@@ -34,13 +37,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const savedToken = window.localStorage.getItem('msa-life-token');
     const savedUser = window.localStorage.getItem('msa-life-user');
     if (savedToken && savedUser) {
-      setToken(savedToken);
       try {
         setUser(JSON.parse(savedUser));
+        setToken(savedToken);
       } catch {
         window.localStorage.removeItem('msa-life-user');
       }
     }
+    setReady(true);
   }, []);
 
   const persistSession = (nextUser: AuthUser, nextToken: string) => {
@@ -102,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout }}>
+    <AuthContext.Provider value={{ ready, user, token, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

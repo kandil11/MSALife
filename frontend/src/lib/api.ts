@@ -76,8 +76,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Chat Channels', 'Messages', 'Announcements'],
     ports: '3701–3703',
     realtimeFeature: 'Live campus chat',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-7-campus-community.md',
+    status: 'live',
+    href: '/community/channels',
   },
 ];
 

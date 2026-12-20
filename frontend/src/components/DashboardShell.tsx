@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  MessageSquare,
   Moon,
   PackageSearch,
   PanelLeftClose,
@@ -25,7 +26,10 @@ import { useTheme } from './ThemeProvider';
 import { useAuth } from './AuthContext';
 import { UserRole } from '@/lib/types';
 
+export const OpenSignIn = React.createContext<() => void>(() => {});
+
 const NAV_ITEMS = [
+  { href: '/community/channels', label: 'Community', icon: MessageSquare },
   { href: '/', label: 'Home', icon: Home },
   { href: '/clubs', label: 'Student Clubs', icon: Users },
   { href: '/events', label: 'Campus Events', icon: Calendar },
@@ -50,6 +54,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<UserRole>('Student');
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const activeHref = pathname.startsWith('/community/') ? '/community/channels' : pathname;
+  function openSignIn() {
+    setAuthError(null);
+    setAuthMode('login');
+    setAuthModalOpen(true);
+  }
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,11 +100,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 p-4 space-y-1" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = activeHref === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   active
                     ? 'bg-primary text-on-primary'
@@ -142,11 +154,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <nav className="p-4 space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href;
+                const active = activeHref === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
                       active ? 'bg-primary text-on-primary' : 'text-muted-foreground hover:bg-muted'
@@ -232,7 +245,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             ) : (
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(true)}
+                onClick={openSignIn}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-medium hover:opacity-95 transition-opacity"
               >
                 <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
@@ -242,7 +255,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"><OpenSignIn.Provider value={openSignIn}>{children}</OpenSignIn.Provider></main>
       </div>
 
       {/* Auth Modal */}
