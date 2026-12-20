@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BookOpen,
+  UtensilsCrossed,
   Calendar,
   GraduationCap,
   Home,
@@ -15,9 +16,11 @@ import {
   MessageSquare,
   Moon,
   PackageSearch,
+  ShoppingBag,
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
+  Trophy,
   Users,
   Vote,
   X,
@@ -31,11 +34,14 @@ export const OpenSignIn = React.createContext<() => void>(() => {});
 const NAV_ITEMS = [
   { href: '/community/channels', label: 'Community', icon: MessageSquare },
   { href: '/', label: 'Home', icon: Home },
+  { href: '/food-court', label: 'Food Court', icon: UtensilsCrossed },
   { href: '/clubs', label: 'Student Clubs', icon: Users },
   { href: '/events', label: 'Campus Events', icon: Calendar },
   { href: '/polls', label: 'Campus Polls', icon: Vote },
   { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
+  { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
   { href: '/lost-and-found', label: 'Lost & Found', icon: PackageSearch },
+  { href: '/sports', label: 'Campus Sports', icon: Trophy },
   { href: '/guide', label: 'Campus Guide', icon: BookOpen },
 ];
 
@@ -100,7 +106,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 p-4 space-y-1" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = activeHref === item.href;
+            const active = activeHref === item.href || (item.href === '/sports' && pathname.startsWith('/sports/'));
             return (
               <Link
                 key={item.href}
@@ -154,7 +160,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <nav className="p-4 space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const active = activeHref === item.href;
+                const active = activeHref === item.href || (item.href === '/sports' && pathname.startsWith('/sports/'));
                 return (
                   <Link
                     key={item.href}

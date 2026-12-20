@@ -22,8 +22,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Outlets', 'Menus', 'Pickup Orders'],
     ports: '3101–3103',
     realtimeFeature: 'Live order status (Preparing → Ready)',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-1-food-court.md',
+    status: 'live',
+    href: '/food-court',
   },
   {
     studentNumber: 2,
@@ -40,8 +40,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Listings', 'Offers', 'Seller Reviews'],
     ports: '3301–3303',
     realtimeFeature: 'Live new-offer updates',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-3-marketplace.md',
+    status: 'live',
+    href: '/marketplace',
   },
   {
     studentNumber: 4,
@@ -58,8 +58,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Tournaments', 'Teams', 'Match Scores'],
     ports: '3501–3503',
     realtimeFeature: 'Live intramural match scores',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-5-sports-and-rec.md',
+    status: 'live',
+    href: '/sports',
   },
   {
     studentNumber: 6,

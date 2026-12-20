@@ -30,13 +30,15 @@ const STUDENT_SERVICES = [
     name: 'Food Court',
     description: 'Browse campus outlets, order ahead for pickup, and follow your order status.',
     icon: UtensilsCrossed,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/food-court',
   },
   {
     name: 'Campus Marketplace',
     description: 'Buy and sell textbooks, calculators, and student essentials with fellow MSA students.',
     icon: ShoppingBag,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/marketplace',
   },
   {
     name: 'Lost & Found',
@@ -49,7 +51,8 @@ const STUDENT_SERVICES = [
     name: 'Sports & Rec',
     description: 'Follow intramural tournaments, team standings, and live match scores.',
     icon: Trophy,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/sports',
   },
   {
     name: 'Polls & Feedback',
