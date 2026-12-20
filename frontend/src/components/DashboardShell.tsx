@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BookOpen,
+  UtensilsCrossed,
   Calendar,
   GraduationCap,
   Home,
@@ -28,6 +29,7 @@ import { UserRole } from '@/lib/types';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home', icon: Home },
+  { href: '/food-court', label: 'Food Court', icon: UtensilsCrossed },
   { href: '/clubs', label: 'Student Clubs', icon: Users },
   { href: '/events', label: 'Campus Events', icon: Calendar },
   { href: '/polls', label: 'Campus Polls', icon: Vote },
