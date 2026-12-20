@@ -18,10 +18,11 @@ export class EventsService {
     if (clubId) filter.clubId = clubId;
     if (status && status !== 'all') filter.status = status;
     if (search) {
+      const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { clubName: { $regex: search, $options: 'i' } },
-        { location: { $regex: search, $options: 'i' } },
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { clubName: { $regex: safeSearch, $options: 'i' } },
+        { location: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     return this.eventModel.find(filter).sort({ startTime: 1 }).lean();

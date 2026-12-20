@@ -15,9 +15,10 @@ export class ClubsService {
       filter.category = category;
     }
     if (search) {
+      const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { description: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     return this.clubModel.find(filter).sort({ memberCount: -1, createdAt: -1 }).lean();

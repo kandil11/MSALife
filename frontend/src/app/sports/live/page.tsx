@@ -42,17 +42,38 @@ export default function LiveScores() {
       }
       catch { if(active) setMessage('Unable to load matches. Reconnecting…'); }
     }
-    const socket = io(process.env.NEXT_PUBLIC_SPORTS_WS_URL || 'http://localhost:3503', {transports:['websocket']});
+    const wsUrl =
+      process.env.NEXT_PUBLIC_SPORTS_WS_URL ||
+      (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? 'http://localhost:3503'
+        : '');
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    const startPoll = () => {
+      if (pollTimer || !active) return;
+      pollTimer = setInterval(() => {
+        if (active) void snapshot();
+      }, 5000);
+    };
+    void snapshot().then(() => {
+      if (!wsUrl && active) setConnected(true);
+    });
+    if (!wsUrl) {
+      startPoll();
+      return () => {
+        active = false;
+        if (pollTimer) clearInterval(pollTimer);
+      };
+    }
+    const socket = io(wsUrl, { transports: ['websocket'], reconnectionAttempts: 2 });
     socket.on('connect',()=>{setConnected(true); socket.emit('score:subscribe','all',()=>{void snapshot();});});
-    socket.on('disconnect',()=>setConnected(false));
-    socket.on('connect_error',()=>setConnected(false));
+    socket.on('disconnect',()=>{setConnected(false); startPoll();});
+    socket.on('connect_error',()=>{setConnected(false); startPoll();});
     socket.on('score:updated',(match:Match)=>{
       const old=received.get(match._id);
       if (!old || old.revision <= match.revision) received.set(match._id,match);
       merge([match]);
     });
-    void snapshot();
-    return ()=>{active=false;socket.disconnect();};
+    return ()=>{active=false; if (pollTimer) clearInterval(pollTimer); socket.disconnect();};
   },[]);
   useEffect(()=>{if(organizer) Promise.all([sportsRequest<Tournament[]>('tournaments'), sportsRequest<Team[]>('teams')]).then(([t,s])=>{setTournaments(t);setTeams(s);}).catch(()=>setMessage('Unable to load teams.'));},[organizer]);
   async function schedule(event:React.FormEvent<HTMLFormElement>) {
