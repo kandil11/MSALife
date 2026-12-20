@@ -19,6 +19,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
+  Trophy,
   Users,
   Vote,
   X,
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
   { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
   { href: '/lost-and-found', label: 'Lost & Found', icon: PackageSearch },
+  { href: '/sports', label: 'Campus Sports', icon: Trophy },
   { href: '/guide', label: 'Campus Guide', icon: BookOpen },
 ];
 
@@ -93,7 +95,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 p-4 space-y-1" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = pathname === item.href || (item.href === '/sports' && pathname.startsWith('/sports/'));
             return (
               <Link
                 key={item.href}
@@ -146,7 +148,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <nav className="p-4 space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href;
+                const active = pathname === item.href || (item.href === '/sports' && pathname.startsWith('/sports/'));
                 return (
                   <Link
                     key={item.href}

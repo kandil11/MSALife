@@ -1,0 +1,33 @@
+{
+    "name": "msa-life-match-scores-service",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "start": "node dist/main.js",
+        "start:dev": "node --watch -r ts-node/register src/main.ts",
+        "test": "npm run build && node --test tests/*.test.cjs"
+    },
+    "dependencies": {
+        "@nestjs/common": "^11.2.14",
+        "@nestjs/core": "^11.2.14",
+        "@nestjs/jwt": "^11.0.2",
+        "@nestjs/mongoose": "^11.0.4",
+        "@nestjs/platform-express": "^11.2.14",
+        "@nestjs/platform-socket.io": "^11.2.14",
+        "@nestjs/websockets": "^11.2.14",
+        "class-transformer": "^0.5.1",
+        "class-validator": "^0.14.1",
+        "dotenv": "^16.4.7",
+        "mongoose": "^9.13.6",
+        "reflect-metadata": "^0.2.2",
+        "rxjs": "^7.8.1",
+        "socket.io": "^4.8.4"
+    },
+    "devDependencies": {
+        "@types/express": "^4.17.21",
+        "@types/node": "^22.10.2",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.7.2"
+    }
+}

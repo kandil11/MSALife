@@ -1,0 +1,131 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/tournaments/6b283e49639e5b09566e63a8",
+    "status": 200,
+    "response": {
+      "success": true,
+      "service": "tournaments-service",
+      "timestamp": "2026-12-20T20:51:18.261Z",
+      "data": {
+        "_id": "6b283e49639e5b09566e63a8",
+        "name": "Synthetic Cup 1797799494568",
+        "sport": "Football",
+        "season": "Test",
+        "venue": "Updated test venue",
+        "description": "Disposable development data",
+        "status": "registration",
+        "createdByUserId": "6b283e47cc5b8bba63762be1",
+        "linkedEventId": "6b283e4866f6e00a318f7fba",
+        "linkedEvent": {
+          "title": "Synthetic Sports Event 1797799494568",
+          "location": "Test venue",
+          "startTime": "2026-12-20T12:00:00.000Z"
+        },
+        "archived": false,
+        "createdAt": "2026-12-20T20:44:57.579Z",
+        "updatedAt": "2026-12-20T20:44:58.198Z"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/teams/6b283e4a0df5d2660d9f04ea",
+    "status": 200,
+    "response": {
+      "success": true,
+      "service": "teams-service",
+      "timestamp": "2026-12-20T20:51:20.326Z",
+      "data": {
+        "_id": "6b283e4a0df5d2660d9f04ea",
+        "name": "Synthetic Home",
+        "tournamentId": "6b283e49639e5b09566e63a8",
+        "tournamentName": "Synthetic Cup 1797799494568",
+        "captainId": "6b283e48cc5b8bba63762be4",
+        "faculty": "CS",
+        "roster": [
+          "Synthetic Player 2"
+        ],
+        "archived": false,
+        "createdAt": "2026-12-20T20:44:58.805Z",
+        "updatedAt": "2026-12-20T20:44:59.353Z"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/match-scores/6b283e51bed617a3dc19e610",
+    "status": 200,
+    "response": {
+      "success": true,
+      "service": "match-scores-service",
+      "timestamp": "2026-12-20T20:51:20.505Z",
+      "data": {
+        "_id": "6b283e51bed617a3dc19e610",
+        "tournamentId": "6b283e49639e5b09566e63a8",
+        "tournamentName": "Synthetic Cup 1797799494568",
+        "homeTeamId": "6b283e4a0df5d2660d9f04ea",
+        "awayTeamId": "6b283e4b0df5d2660d9f04eb",
+        "homeTeamName": "Synthetic Home",
+        "awayTeamName": "Synthetic Away",
+        "sport": "Football",
+        "updatedByUserId": "6b283e47cc5b8bba63762be1",
+        "kickoff": "2026-12-20T12:00:00.000Z",
+        "homeScore": 4,
+        "awayScore": 1,
+        "status": "live",
+        "period": "24 min",
+        "revision": 2,
+        "archived": false,
+        "createdAt": "2026-12-20T20:45:05.568Z",
+        "updatedAt": "2026-12-20T20:46:36.676Z"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/teams/standings?tournamentId=6b283e49639e5b09566e63a8",
+    "status": 200,
+    "response": {
+      "success": true,
+      "service": "teams-service",
+      "timestamp": "2026-12-20T20:51:20.744Z",
+      "data": [
+        {
+          "_id": "6b283e4a0df5d2660d9f04ea",
+          "name": "Synthetic Home",
+          "tournamentId": "6b283e49639e5b09566e63a8",
+          "tournamentName": "Synthetic Cup 1797799494568",
+          "captainId": "6b283e48cc5b8bba63762be4",
+          "faculty": "CS",
+          "roster": [
+            "Synthetic Player 2"
+          ],
+          "archived": false,
+          "createdAt": "2026-12-20T20:44:58.805Z",
+          "updatedAt": "2026-12-20T20:44:59.353Z",
+          "wins": 1,
+          "losses": 0,
+          "draws": 0
+        },
+        {
+          "_id": "6b283e4b0df5d2660d9f04eb",
+          "name": "Synthetic Away",
+          "tournamentId": "6b283e49639e5b09566e63a8",
+          "tournamentName": "Synthetic Cup 1797799494568",
+          "captainId": "6b283e47cc5b8bba63762bde",
+          "faculty": "CS",
+          "roster": [
+            "Synthetic Player"
+          ],
+          "archived": false,
+          "createdAt": "2026-12-20T20:44:59.167Z",
+          "updatedAt": "2026-12-20T20:44:59.167Z",
+          "wins": 0,
+          "losses": 1,
+          "draws": 0
+        }
+      ]
+    }
+  }
+]

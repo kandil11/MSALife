@@ -58,8 +58,8 @@ export const CAMPUS_MODULES: CampusModuleMeta[] = [
     services: ['Tournaments', 'Teams', 'Match Scores'],
     ports: '3501–3503',
     realtimeFeature: 'Live intramural match scores',
-    status: 'prompt-ready',
-    promptFile: 'prompts/student-5-sports-and-rec.md',
+    status: 'live',
+    href: '/sports',
   },
   {
     studentNumber: 6,

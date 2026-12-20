@@ -51,7 +51,8 @@ const STUDENT_SERVICES = [
     name: 'Sports & Rec',
     description: 'Follow intramural tournaments, team standings, and live match scores.',
     icon: Trophy,
-    status: 'coming-soon' as const,
+    status: 'available' as const,
+    href: '/sports',
   },
   {
     name: 'Polls & Feedback',
