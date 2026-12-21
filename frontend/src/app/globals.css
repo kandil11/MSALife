@@ -2,34 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-/* MSA Life Design Tokens (generated with ui-ux-pro-max) */
+/* MSA University Official-Inspired Theme (Emerald Green · Royal Gold · Crisp Academic White) */
 :root {
-  --color-primary: #1e3a5f;
+  --color-primary: #0f4c3a;
   --color-on-primary: #ffffff;
-  --color-secondary: #2563eb;
-  --color-accent: #a16207;
-  --color-background: #f8fafc;
-  --color-foreground: #0f172a;
+  --color-secondary: #a87b12;
+  --color-accent: #d4af37;
+  --color-background: #f9faf8;
+  --color-foreground: #0f1f1c;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
-  --color-muted: #e9eef5;
-  --color-muted-foreground: #475569;
-  --color-border: #cbd5e1;
+  --color-card-foreground: #0f1f1c;
+  --color-muted: #eef2ee;
+  --color-muted-foreground: #4b5d56;
+  --color-border: #dce3dc;
   --color-destructive: #dc2626;
 }
 
 .dark {
-  --color-primary: #3b82f6;
+  --color-primary: #1a7a5c;
   --color-on-primary: #ffffff;
-  --color-secondary: #60a5fa;
-  --color-accent: #eab308;
-  --color-background: #0b1120;
-  --color-foreground: #f1f5f9;
-  --color-card: #111827;
-  --color-card-foreground: #f1f5f9;
-  --color-muted: #1e293b;
-  --color-muted-foreground: #94a3b8;
-  --color-border: #1e293b;
+  --color-secondary: #e5b94c;
+  --color-accent: #f2cb63;
+  --color-background: #07110e;
+  --color-foreground: #f1f5f2;
+  --color-card: #0d1b17;
+  --color-card-foreground: #f1f5f2;
+  --color-muted: #152822;
+  --color-muted-foreground: #94a8a0;
+  --color-border: #1d352d;
   --color-destructive: #ef4444;
 }
 
@@ -43,4 +43,12 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.msa-accent-bar {
+  background: linear-gradient(90deg, #0f4c3a 0%, #1a7a5c 45%, #d4af37 100%);
+}
+
+.msa-hero-surface {
+  background: linear-gradient(135deg, #0f4c3a 0%, #145c46 60%, #1d352d 100%);
 }

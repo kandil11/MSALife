@@ -124,38 +124,49 @@ export default function DashboardHomePage() {
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-secondary mb-1">Welcome to MSA Life</p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-            Your Campus, All in One Place
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Explore student clubs, reserve seats at upcoming campus events, and stay connected with
-            everything happening at MSA University.
-          </p>
-        </div>
+      {/* MSA University Welcome Hero */}
+      <section className="msa-hero-surface relative overflow-hidden rounded-2xl p-6 sm:p-8 text-white shadow-sm border border-primary/20">
+        <div
+          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#d4af37]/20 blur-2xl"
+          aria-hidden="true"
+        />
+        <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
+          <div className="space-y-2">
+            <p
+              data-gsap="hero"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#f2cb63]"
+            >
+              October University for Modern Sciences &amp; Arts
+            </p>
+            <h1 data-gsap="hero" className="text-2xl sm:text-3xl font-semibold tracking-tight">
+              Your Campus, All in One Place
+            </h1>
+            <p data-gsap="hero" className="text-sm text-white/80 max-w-2xl">
+              Explore student clubs, reserve seats at upcoming campus events, and stay connected
+              with everything happening across MSA University.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/events"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-medium hover:opacity-95"
-          >
-            Browse Events
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/clubs"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-border bg-card text-xs font-medium hover:bg-muted"
-          >
-            Explore Clubs
-          </Link>
+          <div data-gsap="hero" className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/events"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#d4af37] text-[#0f1f1c] text-xs font-semibold hover:bg-[#e5c14c] transition-colors"
+            >
+              Browse Events
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/clubs"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-white/25 bg-white/10 text-white text-xs font-medium hover:bg-white/20 transition-colors"
+            >
+              Explore Clubs
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* Clean Student Stats */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section data-gsap="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl border border-border bg-card p-5 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Active Student Clubs</span>
@@ -232,7 +243,7 @@ export default function DashboardHomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div data-gsap="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {events.slice(0, 3).map((ev) => {
             const remaining = Math.max(0, ev.capacity - ev.rsvpCount);
             return (
@@ -273,7 +284,7 @@ export default function DashboardHomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div data-gsap="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {STUDENT_SERVICES.map((service) => {
             const Icon = service.icon;
             const isAvailable = service.status === 'available';

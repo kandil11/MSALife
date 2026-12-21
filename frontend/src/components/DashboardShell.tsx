@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 import { useAuth } from './AuthContext';
+import { PageMotion } from './PageMotion';
 import { UserRole } from '@/lib/types';
 
 export const OpenSignIn = React.createContext<() => void>(() => {});
@@ -119,13 +120,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           sidebarOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'
         }`}
       >
+        <div className="h-1 w-full msa-accent-bar shrink-0" aria-hidden="true" />
         <div className="h-16 px-6 flex items-center gap-3 border-b border-border">
-          <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-primary text-on-primary ring-1 ring-accent/40 flex items-center justify-center">
             <GraduationCap className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
             <p className="text-sm font-semibold tracking-tight">MSA Life</p>
-            <p className="text-xs text-muted-foreground">Student Campus Hub</p>
+            <p className="text-[11px] font-medium text-secondary">MSA University Hub</p>
           </div>
         </div>
 
@@ -229,7 +231,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
         }`}
       >
-        <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur">
+          <div className="h-1 w-full msa-accent-bar" aria-hidden="true" />
+          <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -301,9 +305,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </button>
             )}
           </div>
+          </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"><OpenSignIn.Provider value={openSignIn}>{children}</OpenSignIn.Provider></main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <OpenSignIn.Provider value={openSignIn}>
+            <PageMotion>{children}</PageMotion>
+          </OpenSignIn.Provider>
+        </main>
       </div>
 
       {/* Auth Modal */}
