@@ -12,6 +12,13 @@ const inter = localFont({
   display: 'swap',
 });
 
+const playfair = localFont({
+  src: '../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2',
+  weight: '400 900',
+  variable: '--font-playfair',
+  display: 'swap',
+});
+
 const firaCode = localFont({
   src: '../../node_modules/@fontsource-variable/fira-code/files/fira-code-latin-wght-normal.woff2',
   weight: '300 700',
@@ -20,14 +27,18 @@ const firaCode = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'MSA Life — Campus Services Hub',
+  title: 'MSA Life — MSA University Campus Hub',
   description:
-    'Modern minimal campus services dashboard for MSA University. Built for CS425 Service-Oriented Computing.',
+    'The unified student portal for October University for Modern Sciences & Arts — clubs, events, food court, marketplace, sports, polls, and community.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${firaCode.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${playfair.variable} ${firaCode.variable}`}
+    >
       <body className="font-sans antialiased">
         <ThemeProvider>
           <AuthProvider>

@@ -2,34 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-/* MSA University Official-Inspired Theme (Emerald Green · Royal Gold · Crisp Academic White) */
+/* MSA University Prestige Theme — Deep Emerald · Royal Gold · Warm Ivory / Obsidian */
 :root {
-  --color-primary: #0f4c3a;
+  --color-primary: #0d4a38;
   --color-on-primary: #ffffff;
-  --color-secondary: #a87b12;
+  --color-secondary: #a67c16;
   --color-accent: #d4af37;
-  --color-background: #f9faf8;
-  --color-foreground: #0f1f1c;
+  --color-background: #f6f7f4;
+  --color-foreground: #0d1d18;
   --color-card: #ffffff;
-  --color-card-foreground: #0f1f1c;
-  --color-muted: #eef2ee;
-  --color-muted-foreground: #4b5d56;
-  --color-border: #dce3dc;
+  --color-card-foreground: #0d1d18;
+  --color-muted: #ebefe9;
+  --color-muted-foreground: #4c6058;
+  --color-border: #d8e0d8;
   --color-destructive: #dc2626;
 }
 
 .dark {
   --color-primary: #1a7a5c;
   --color-on-primary: #ffffff;
-  --color-secondary: #e5b94c;
-  --color-accent: #f2cb63;
-  --color-background: #07110e;
-  --color-foreground: #f1f5f2;
-  --color-card: #0d1b17;
-  --color-card-foreground: #f1f5f2;
-  --color-muted: #152822;
-  --color-muted-foreground: #94a8a0;
-  --color-border: #1d352d;
+  --color-secondary: #e5bd52;
+  --color-accent: #f3ce6b;
+  --color-background: #060f0c;
+  --color-foreground: #f2f5f3;
+  --color-card: #0c1915;
+  --color-card-foreground: #f2f5f3;
+  --color-muted: #132620;
+  --color-muted-foreground: #93a89f;
+  --color-border: #1b342b;
   --color-destructive: #ef4444;
 }
 
@@ -38,6 +38,22 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    background-image:
+      radial-gradient(at 0% 0%, rgba(13, 74, 56, 0.06) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.08) 0px, transparent 45%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(at 0% 0%, rgba(26, 122, 92, 0.14) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(229, 189, 82, 0.08) 0px, transparent 45%);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-playfair), Georgia, serif;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -46,9 +62,34 @@
 }
 
 .msa-accent-bar {
-  background: linear-gradient(90deg, #0f4c3a 0%, #1a7a5c 45%, #d4af37 100%);
+  background: linear-gradient(90deg, #0d4a38 0%, #1a7a5c 45%, #d4af37 100%);
 }
 
 .msa-hero-surface {
-  background: linear-gradient(135deg, #0f4c3a 0%, #145c46 60%, #1d352d 100%);
+  background: linear-gradient(135deg, #0a3c2d 0%, #0f523e 55%, #163028 100%);
+}
+
+.msa-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.dark .msa-glass {
+  background: rgba(12, 25, 21, 0.78);
+}
+
+.bento-card {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -12px rgba(13, 74, 56, 0.16);
+}
+
+.dark .bento-card:hover {
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
 }

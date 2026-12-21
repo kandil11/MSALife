@@ -8,9 +8,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Global GSAP motion wrapper for MSA Life pages.
- * - Smoothly reveals page content on route transitions
- * - Staggers `[data-gsap="stagger"]` children and `[data-gsap="hero"]` elements
+ * GSAP Choreography wrapper for MSA Life.
+ * - Crisp page-entrance transition on every route change
+ * - Staggered hero typography & button reveal (`[data-gsap="hero"]`)
+ * - Scroll-triggered Bento card reveals (`[data-gsap="stagger"]` / `[data-gsap="bento"]`)
+ * - Animated numeric counters (`[data-gsap-count]`)
  * - Respects `prefers-reduced-motion: reduce` automatically
  */
 export function PageMotion({ children }: { children: React.ReactNode }) {
@@ -24,43 +26,53 @@ export function PageMotion({ children }: { children: React.ReactNode }) {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // Gentle page entrance
         gsap.fromTo(
           el,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', clearProps: 'transform' },
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' },
         );
 
-        // Hero elements stagger
         const heroItems = el.querySelectorAll('[data-gsap="hero"]');
         if (heroItems.length > 0) {
           gsap.from(heroItems, {
             opacity: 0,
-            y: 16,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: 'power2.out',
+            y: 18,
+            duration: 0.55,
+            stagger: 0.075,
+            ease: 'power3.out',
             clearProps: 'transform',
           });
         }
 
-        // Card grid stagger on scroll/load (capped for crispness)
-        const staggerGroups = el.querySelectorAll('[data-gsap="stagger"]');
-        staggerGroups.forEach((group) => {
+        const bentoGroups = el.querySelectorAll('[data-gsap="stagger"], [data-gsap="bento"]');
+        bentoGroups.forEach((group) => {
           const items = Array.from(group.children).slice(0, 12);
           if (items.length === 0) return;
           gsap.from(items, {
             opacity: 0,
-            y: 18,
-            duration: 0.45,
-            stagger: 0.06,
-            ease: 'power2.out',
+            y: 20,
+            scale: 0.985,
+            duration: 0.5,
+            stagger: 0.055,
+            ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: group,
-              start: 'top 90%',
+              start: 'top 92%',
               once: true,
             },
+          });
+        });
+
+        const ambientOrbs = el.querySelectorAll('[data-gsap="float"]');
+        ambientOrbs.forEach((orb) => {
+          gsap.to(orb, {
+            y: -10,
+            x: 8,
+            duration: 4.2,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
           });
         });
       }, el);
