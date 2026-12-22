@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthContext';
 import { API_GATEWAY_URL } from '@/lib/api';
+import { useCatalog } from '../use-catalog';
 import { Line, money } from '../data';
 const steps = ['Pending', 'Preparing', 'Ready', 'PickedUp'];
 const labels = ['Order received', 'Preparing', 'Ready for pickup', 'Picked up'];
@@ -123,6 +124,26 @@ function Tracker({ initial, token }: { initial: Order; token: string }) {
 export default function Orders() {
   const { user, token } = useAuth();
   const [bag, setBag] = useState<Line[]>([]);
+  const outletId = bag[0]?.outletId;
+  const current = useCatalog(outletId);
+  const outlet = current?.outlets?.find((o) => o._id === outletId);
+  const lines = bag.map((line) => {
+    const item = current?.items?.find(
+      (i) => i._id === line._id && i.outletId === outletId,
+    );
+    return { ...line, ...item, isAvailable: !!item?.isAvailable };
+  });
+  const blocked = !current
+    ? 'Checking availability…'
+    : !current.outlets || !current.items
+      ? 'Can’t check availability. Retrying automatically…'
+      : !outlet
+        ? 'This outlet is no longer listed.'
+        : !outlet.isOpen
+          ? 'This outlet is closed. You can order when it reopens.'
+          : lines.some((line) => !line.isAvailable)
+            ? 'Remove unavailable items to continue.'
+            : '';
   const [orders, setOrders] = useState<Order[]>([]);
   const [busy, working] = useState(false);
   const [error, warn] = useState('');
@@ -155,7 +176,7 @@ export default function Orders() {
     localStorage.setItem('food-bag', JSON.stringify(lines));
   }
   async function place() {
-    if (!token || !bag.length || busy) return;
+    if (!token || !bag.length || busy || blocked) return;
     working(true);
     warn('');
     try {
@@ -185,10 +206,18 @@ export default function Orders() {
         </Link>
       ) : (
         <section className="bg-card border border-border rounded-2xl p-5 space-y-4">
-          <h2 className="font-semibold">{bag[0].outletName}</h2>
-          {bag.map((m) => (
+          <h2 className="font-semibold">{outlet?.name ?? bag[0].outletName}</h2>
+          {blocked && (
+            <p role="status" className="text-muted-foreground">
+              {blocked}
+            </p>
+          )}
+          {lines.map((m) => (
             <div key={m._id} className="flex flex-wrap items-center gap-3">
-              <span className="mr-auto">{m.name}</span>
+              <span className="mr-auto">
+                {m.name}
+                {current?.items && !m.isAvailable ? ' · Unavailable' : ''}
+              </span>
               <button
                 disabled={busy}
                 aria-label={'Remove one ' + m.name}
@@ -197,7 +226,9 @@ export default function Orders() {
                   save(
                     bag
                       .map((x) =>
-                        x === m ? { ...x, quantity: x.quantity - 1 } : x,
+                        x._id === m._id
+                          ? { ...x, quantity: x.quantity - 1 }
+                          : x,
                       )
                       .filter((x) => x.quantity),
                   )
@@ -208,12 +239,14 @@ export default function Orders() {
               {m.quantity}
               <button
                 aria-label={'Add one ' + m.name}
-                disabled={busy || m.quantity >= 20}
+                disabled={
+                  busy || !outlet?.isOpen || !m.isAvailable || m.quantity >= 20
+                }
                 className="bg-muted rounded-full w-8 h-8"
                 onClick={() =>
                   save(
                     bag.map((x) =>
-                      x === m ? { ...x, quantity: x.quantity + 1 } : x,
+                      x._id === m._id ? { ...x, quantity: x.quantity + 1 } : x,
                     ),
                   )
                 }
@@ -225,7 +258,7 @@ export default function Orders() {
           ))}
           <p className="border-t border-border pt-4 font-semibold">
             Estimated total ·{' '}
-            {money(bag.reduce((sum, m) => sum + m.priceEgp * m.quantity, 0))}
+            {money(lines.reduce((sum, m) => sum + m.priceEgp * m.quantity, 0))}
           </p>
           <p className="text-sm text-muted-foreground">
             Pickup only. No online charge. Current menu prices apply.
@@ -233,7 +266,7 @@ export default function Orders() {
           {token && user?.role === 'Student' ? (
             <button
               className="rounded-xl bg-secondary text-white dark:text-slate-950 px-5 py-3 disabled:opacity-60"
-              disabled={busy}
+              disabled={busy || !!blocked}
               onClick={place}
             >
               {busy ? 'Placing order…' : 'Place pickup order'}
