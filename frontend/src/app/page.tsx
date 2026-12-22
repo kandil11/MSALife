@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
+  BellRing,
   Calendar,
   Compass,
   MapPin,
@@ -235,6 +236,7 @@ export default function DashboardHomePage() {
               Quick Actions
             </p>
             {[
+              { href: '/elearning', label: 'E-Learning Deadlines & Reminders', icon: BellRing },
               { href: '/food-court', label: 'Order Food Court Pickup', icon: UtensilsCrossed },
               { href: '/polls', label: 'Vote in Student Polls', icon: Vote },
               { href: '/community/chat', label: 'Join Faculty Channels', icon: MessageSquare },

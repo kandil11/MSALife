@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  BellRing,
   BookOpen,
   Calendar,
   ChevronDown,
@@ -42,6 +43,12 @@ const PRIMARY_LINKS = [
 ];
 
 const MORE_SERVICES = [
+  {
+    href: '/elearning',
+    label: 'E-Learning Deadlines',
+    desc: 'Auto-synced Moodle tasks & reminders',
+    icon: BellRing,
+  },
   {
     href: '/marketplace',
     label: 'Marketplace',
@@ -99,6 +106,7 @@ const NAV_GROUPS = [
   {
     title: 'Student Voice & Info',
     items: [
+      { href: '/elearning', label: 'E-Learning Deadlines', icon: BellRing },
       { href: '/polls', label: 'Campus Polls', icon: Vote },
       { href: '/polls/suggestions', label: 'Suggestion Box', icon: Lightbulb },
       { href: '/guide', label: 'Campus Guide', icon: BookOpen },
