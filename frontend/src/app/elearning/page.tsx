@@ -16,6 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
+import { SchedulePlanner } from '@/components/elearning/SchedulePlanner';
 import {
   ElearningState,
   createSampleMsaDeadlines,
@@ -400,6 +401,9 @@ export default function ElearningDeadlinesPage() {
           </div>
         </section>
       )}
+
+      {/* AI Schedule & Task Organizer (OpenRouter Llama) */}
+      <SchedulePlanner tasks={activeTasks} />
 
       {/* Deadlines List */}
       <section className="space-y-4">
