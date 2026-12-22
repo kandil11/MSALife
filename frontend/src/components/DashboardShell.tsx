@@ -29,6 +29,7 @@ import {
 import { useTheme } from './ThemeProvider';
 import { useAuth } from './AuthContext';
 import { PageMotion } from './PageMotion';
+import { GoogleMsaButton } from './GoogleMsaButton';
 import { UserRole } from '@/lib/types';
 
 export const OpenSignIn = React.createContext<() => void>(() => {});
@@ -446,6 +447,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 >
                   <X className="w-4 h-4" />
                 </button>
+              </div>
+
+              <GoogleMsaButton
+                onSuccess={() => {
+                  setAuthModalOpen(false);
+                  setAuthError(null);
+                }}
+                onError={(msg) => setAuthError(msg)}
+              />
+
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-border" />
+                <span className="mx-3 text-[11px] text-muted-foreground">or continue with email</span>
+                <div className="flex-grow border-t border-border" />
               </div>
 
               <form onSubmit={handleAuthSubmit} className="space-y-3">

@@ -1,11 +1,19 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import { User } from './schemas/user.schema';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { GoogleAuthDto } from './dto/google-auth.dto';
 
 @Injectable()
 export class AuthService {
@@ -56,6 +64,60 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
     return this.sanitizeUser(found);
+  }
+
+  async googleAuth(dto: GoogleAuthDto) {
+    const allowedDomain = (process.env.MSA_ALLOWED_EMAIL_DOMAIN || 'msa.edu.eg').toLowerCase();
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(dto.idToken)}`,
+    );
+    if (!verifyRes.ok) {
+      throw new UnauthorizedException('Invalid or expired Google sign-in token');
+    }
+
+    const payload: any = await verifyRes.json().catch(() => ({}));
+    const email = typeof payload?.email === 'string' ? payload.email.toLowerCase().trim() : '';
+    const emailVerified = payload?.email_verified === true || payload?.email_verified === 'true';
+
+    if (!email || !emailVerified) {
+      throw new UnauthorizedException('Google account email is not verified');
+    }
+
+    if (expectedClientId && payload?.aud !== expectedClientId) {
+      throw new UnauthorizedException('Google token audience does not match MSA Life');
+    }
+
+    if (!email.endsWith(`@${allowedDomain}`)) {
+      throw new ForbiddenException(
+        `Only official @${allowedDomain} Google accounts can sign up with Google.`,
+      );
+    }
+
+    let existing = await this.userModel.findOne({ email });
+    if (!existing) {
+      const displayName =
+        typeof payload?.name === 'string' && payload.name.trim().length >= 2
+          ? payload.name.trim()
+          : email.split('@')[0];
+      const randomSecret = crypto.randomBytes(24).toString('hex');
+      const passwordHash = await bcrypt.hash(randomSecret, 10);
+      const localPart = email.split('@')[0];
+      const idDigits = localPart.match(/\d{4,}/)?.[0] || localPart.slice(0, 12).toUpperCase();
+
+      existing = await this.userModel.create({
+        name: displayName,
+        email,
+        passwordHash,
+        studentId: idDigits || 'MSA-STUDENT',
+        role: 'Student',
+      });
+    }
+
+    const user = this.sanitizeUser(existing);
+    const accessToken = this.signToken(user);
+    return { user, accessToken };
   }
 
   private signToken(user: { id: string; email: string; name: string; role: string; studentId: string }) {

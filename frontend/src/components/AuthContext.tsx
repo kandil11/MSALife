@@ -9,6 +9,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   token: string | null;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginWithGoogle: (idToken: string) => Promise<{ ok: boolean; error?: string }>;
   register: (input: {
     name: string;
     email: string;
@@ -24,6 +25,7 @@ const AuthContext = createContext<AuthContextValue>({
   user: null,
   token: null,
   login: async () => ({ ok: false }),
+  loginWithGoogle: async () => ({ ok: false }),
   register: async () => ({ ok: false }),
   logout: () => {},
 });
@@ -98,6 +100,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginWithGoogle = async (idToken: string) => {
+    try {
+      const res = await fetch(`${API_GATEWAY_URL}/api/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        const msg = Array.isArray(json?.message) ? json.message.join(', ') : json?.message;
+        return { ok: false, error: msg || 'Google sign-in failed' };
+      }
+      persistSession(json.data.user, json.data.accessToken);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Unable to reach MSA Life authentication right now.' };
+    }
+  };
+
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -106,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ready, user, token, login, register, logout }}>
+    <AuthContext.Provider value={{ ready, user, token, login, loginWithGoogle, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
