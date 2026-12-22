@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { API_GATEWAY_URL } from '@/lib/api';
 
+export const maxDuration = 30;
+
 interface TaskInput {
   id?: string;
   title: string;
@@ -146,10 +148,12 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const scheduleText = typeof body?.scheduleText === 'string' ? body.scheduleText.trim() : '';
+    const scheduleText =
+      typeof body?.scheduleText === 'string' ? body.scheduleText.trim().slice(0, 12_000) : '';
     const scheduleImageDataUrl =
       typeof body?.scheduleImageDataUrl === 'string' ? body.scheduleImageDataUrl.trim() : '';
-    const preferences = typeof body?.preferences === 'string' ? body.preferences.trim() : '';
+    const preferences =
+      typeof body?.preferences === 'string' ? body.preferences.trim().slice(0, 500) : '';
     const tasks: TaskInput[] = Array.isArray(body?.tasks) ? body.tasks.slice(0, 25) : [];
 
     if (!scheduleText && !scheduleImageDataUrl) {
@@ -205,23 +209,39 @@ export async function POST(request: NextRequest) {
         ]
       : userText;
 
-    const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://msa-life.vercel.app',
-        'X-Title': 'MSA Life Campus Planner',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.25,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userContent },
-        ],
-      }),
-    });
+    const orController = new AbortController();
+    const orTimer = setTimeout(() => orController.abort(), 25_000);
+    let orRes: Response;
+    try {
+      orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://msa-life.vercel.app',
+          'X-Title': 'MSA Life Campus Planner',
+        },
+        signal: orController.signal,
+        body: JSON.stringify({
+          model,
+          temperature: 0.25,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userContent },
+          ],
+        }),
+      });
+    } catch {
+      clearTimeout(orTimer);
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'AI planner timed out while generating your schedule. Please try again.',
+        },
+        { status: 504 },
+      );
+    }
+    clearTimeout(orTimer);
 
     const orJson = await orRes.json().catch(() => ({}));
     if (!orRes.ok) {

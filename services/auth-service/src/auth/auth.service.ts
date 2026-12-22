@@ -69,10 +69,24 @@ export class AuthService {
   async googleAuth(dto: GoogleAuthDto) {
     const allowedDomain = (process.env.MSA_ALLOWED_EMAIL_DOMAIN || 'msa.edu.eg').toLowerCase();
     const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    if (!expectedClientId) {
+      throw new UnauthorizedException('Google Sign-In is not configured on the server');
+    }
 
-    const verifyRes = await fetch(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(dto.idToken)}`,
-    );
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let verifyRes: Response;
+    try {
+      verifyRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(dto.idToken)}`,
+        { signal: controller.signal },
+      );
+    } catch {
+      clearTimeout(timer);
+      throw new UnauthorizedException('Could not reach Google to verify sign-in token');
+    }
+    clearTimeout(timer);
+
     if (!verifyRes.ok) {
       throw new UnauthorizedException('Invalid or expired Google sign-in token');
     }
@@ -85,7 +99,7 @@ export class AuthService {
       throw new UnauthorizedException('Google account email is not verified');
     }
 
-    if (expectedClientId && payload?.aud !== expectedClientId) {
+    if (payload?.aud !== expectedClientId) {
       throw new UnauthorizedException('Google token audience does not match MSA Life');
     }
 
