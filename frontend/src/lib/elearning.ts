@@ -22,16 +22,17 @@ export function getStorageKey(userKey?: string | null): string {
   return `${STORAGE_PREFIX}${userKey || 'guest'}`;
 }
 
-export function isLectureAttendanceTask(task: Pick<ElearningTask, 'title'>): boolean {
+export function isAttendanceTask(task: Pick<ElearningTask, 'title'>): boolean {
   const title = (task.title || '').trim();
   return (
-    /\b(lecture[s]?|lec\.?)\s*[-–—:()]*\s*attendance\b/i.test(title) ||
-    /\battendance\s*[-–—:()]*\s*(lecture[s]?|lec\.?)\b/i.test(title)
+    /\b(lecture[s]?|lec\.?|lab[s]?|tutorial[s]?|section[s]?)\s*[-–—:()]*\s*attendance\b/i.test(title) ||
+    /\battendance\s*[-–—:()]*\s*(lecture[s]?|lec\.?|lab[s]?|tutorial[s]?|section[s]?)\b/i.test(title) ||
+    /^attendance(\s*[-–—:(].*)?$/i.test(title)
   );
 }
 
 export function filterElearningTasks(tasks: ElearningTask[]): ElearningTask[] {
-  return tasks.filter((task) => !isLectureAttendanceTask(task));
+  return tasks.filter((task) => !isAttendanceTask(task));
 }
 
 export function loadElearningState(userKey?: string | null): ElearningState {
