@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import DashboardLink from './dashboard/link';
 import { ShoppingBag, Utensils } from 'lucide-react';
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,6 +9,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Utensils size={18} />
           Food Court
         </Link>
+        <DashboardLink />
         <Link href="/food-court/info">Pickup guide</Link>
         <Link
           href="/food-court/orders"
