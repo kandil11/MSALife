@@ -1,12 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-export interface ElearningTask {
-  id: string;
-  title: string;
-  course: string;
-  description: string;
-  dueAt: string;
-}
+import { ElearningTask, filterElearningTasks } from '@/lib/elearning';
 
 function unfoldIcs(raw: string): string[] {
   return raw
@@ -175,7 +168,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const tasks = parseIcsEvents(rawIcs);
+    const tasks = filterElearningTasks(parseIcsEvents(rawIcs));
     return NextResponse.json({
       success: true,
       syncedAt: new Date().toISOString(),

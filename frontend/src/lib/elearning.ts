@@ -22,6 +22,18 @@ export function getStorageKey(userKey?: string | null): string {
   return `${STORAGE_PREFIX}${userKey || 'guest'}`;
 }
 
+export function isLectureAttendanceTask(task: Pick<ElearningTask, 'title'>): boolean {
+  const title = (task.title || '').trim();
+  return (
+    /\b(lecture[s]?|lec\.?)\s*[-–—:()]*\s*attendance\b/i.test(title) ||
+    /\battendance\s*[-–—:()]*\s*(lecture[s]?|lec\.?)\b/i.test(title)
+  );
+}
+
+export function filterElearningTasks(tasks: ElearningTask[]): ElearningTask[] {
+  return tasks.filter((task) => !isLectureAttendanceTask(task));
+}
+
 export function loadElearningState(userKey?: string | null): ElearningState {
   const empty: ElearningState = {
     calendarUrl: '',
@@ -36,7 +48,11 @@ export function loadElearningState(userKey?: string | null): ElearningState {
   try {
     const raw = window.localStorage.getItem(getStorageKey(userKey));
     if (!raw) return empty;
-    return { ...empty, ...JSON.parse(raw) };
+    const parsed = { ...empty, ...JSON.parse(raw) } as ElearningState;
+    return {
+      ...parsed,
+      tasks: filterElearningTasks(Array.isArray(parsed.tasks) ? parsed.tasks : []),
+    };
   } catch {
     return empty;
   }
