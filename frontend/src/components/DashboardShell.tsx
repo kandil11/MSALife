@@ -292,7 +292,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {user ? (
               <div className="flex items-center gap-2 pl-2 border-l border-border">
                 <div className="text-right hidden sm:block">
-                  <p className="text-xs font-semibold leading-tight">{user.name}</p>
+                  <p className="text-xs font-semibold leading-tight" title={user.name}>
+                    {user.name.trim().split(/\s+/)[0] || user.name}
+                  </p>
                   <p className="text-[10px] text-secondary font-medium">{user.role}</p>
                 </div>
                 <button
